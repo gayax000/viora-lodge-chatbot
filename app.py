@@ -1,40 +1,35 @@
 """
 Viora Lodge Guest Assistant
 ---------------------------
-A hybrid chatbot for a small hotel (Viora Lodge, Nuwara Eliya).
+A RAG-powered chatbot for a small hotel (Viora Lodge, Nuwara Eliya).
 
 How it works (this is the part worth explaining in interviews/reports):
-1. INTENT DETECTION - simple keyword matching decides what the guest is
-   asking about (rooms, menu, check-in, attractions, location, general).
-   This is more reliable than pure embedding similarity for precise facts
-   like check-in times or menu items, where you can't afford an "almost
-   right" answer.
-2. STRUCTURED RETRIEVAL - based on the detected intent, we pull the exact
-   relevant chunk of JSON data (not the whole knowledge base) - this is
-   the "retrieval" half of RAG, just rule-based instead of embedding-based.
-3. GENERATION - the retrieved chunk + the guest's question is sent to an
-   LLM (Claude) with an instruction to answer ONLY using that context.
-   This keeps answers grounded and prevents hallucination.
-4. IMAGES - if the guest asks about a specific room, we also look up and
-   display that room's photos directly, alongside the generated text.
+1. CHUNKING + EMBEDDING - the knowledge base (data/hotel_data.json) is split
+   into short passages (rooms, menu, attractions, policies, etc.) and each
+   one is embedded into a vector using Gemini's embedding model. See rag.py.
+2. RETRIEVAL - the guest's question is embedded the same way, and the top-k
+   most semantically similar passages are retrieved by cosine similarity -
+   this works even when the guest's wording doesn't share exact keywords
+   with the knowledge base (e.g. "where can I get food nearby" still finds
+   the menu/delivery passages).
+3. GENERATION - the retrieved passages + the guest's question are sent to
+   Gemini with an instruction to answer ONLY from that context, keeping
+   answers grounded and preventing hallucination.
+4. IMAGES - if one of the top retrieved passages describes a specific room,
+   that room's photos are shown alongside the generated text.
 5. MEMORY - the last few exchanges are kept and sent along with each new
    question, so guests can ask natural follow-ups like "what about the
    other one?" and have the bot understand what "the other one" refers to.
 6. STREAMING - the answer is streamed into the chat bubble chunk by chunk
    as it's generated, instead of waiting for the full response.
-
-To make this a "true" embedding-based RAG later, swap step 1 & 2 for:
-  - chunk hotel_data.json into passages
-  - embed each passage (e.g. sentence-transformers or an embeddings API)
-  - embed the guest's question, retrieve top-k similar chunks via cosine
-    similarity (e.g. using ChromaDB)
-  That's a good "v2" to mention as future work in your report.
 """
 
 import json
 import os
 import streamlit as st
 from google import genai
+
+import rag
 
 # ---------------------------------------------------------------------------
 # Setup
@@ -51,71 +46,19 @@ client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 MODEL = "gemini-flash-lite-latest"  # more generous free-tier daily quota than gemini-flash-latest
 
-# ---------------------------------------------------------------------------
-# Step 1: Intent detection (keyword-based)
-# ---------------------------------------------------------------------------
-
-INTENT_KEYWORDS = {
-    "rooms": ["room", "rooms", "bed", "beds", "sleep", "balcony", "photo", "picture", "pic", "queen", "triple"],
-    "menu": ["menu", "food", "breakfast", "dinner", "eat", "meal", "curry", "vegetarian", "allergy", "beverage", "drink"],
-    "delivery": ["delivery", "order", "pickme", "uber eats", "restaurant"],
-    "checkin": ["check-in", "check in", "checkin", "check-out", "check out", "checkout", "arrival", "when can i"],
-    "location": ["location", "address", "where", "directions", "train", "nanu oya", "colombo", "kandy", "map"],
-    "attractions": ["attraction", "things to do", "visit", "explore", "gregory lake", "victoria park", "tea estate",
-                     "hakgala", "moon plains", "horton plains", "world's end", "nearby", "around"],
-    "weather": ["weather", "cold", "rain", "temperature", "climate", "what to pack", "clothes"],
-    "reviews": ["review", "reviews", "guests say", "feedback", "rating"],
-    "contact": ["contact", "whatsapp", "phone", "call", "book", "booking", "reserve", "reservation"],
-}
+# Build (or load from cache) the embedding index once per app run.
+with open("data/hotel_data.json", "r", encoding="utf-8") as f:
+    _raw_json = f.read()
+RAG_INDEX = rag.build_index(client, _raw_json)
 
 
-def detect_intent(question: str) -> str:
-    q = question.lower()
-    scores = {intent: sum(1 for kw in kws if kw in q) for intent, kws in INTENT_KEYWORDS.items()}
-    best_intent = max(scores, key=scores.get)
-    return best_intent if scores[best_intent] > 0 else "general"
-
-
-def detect_room(question: str):
-    """If the question mentions a specific room, return that room's dict."""
-    q = question.lower()
-    for room in DATA["rooms"]:
-        if room["id"] in q or any(word in q for word in room["name"].lower().split()):
-            # crude but effective: match on room id ("triple"/"deluxe") or any
-            # significant word from its name (e.g. "balcony", "queen")
-            if room["id"] in q or "balcony" in q and room["id"] == "triple" or "queen" in q and room["id"] == "deluxe":
-                return room
+def detect_room_from_chunks(chunks: list):
+    """If any of the retrieved chunks describes a specific room, return that
+    room's full dict (for photos) - looked up by the room_id tagged in rag.py."""
+    for chunk in chunks:
+        if chunk["room_id"]:
+            return next((r for r in DATA["rooms"] if r["id"] == chunk["room_id"]), None)
     return None
-
-
-# ---------------------------------------------------------------------------
-# Step 2: Structured retrieval - map intent -> relevant JSON slice
-# ---------------------------------------------------------------------------
-
-def retrieve_context(intent: str) -> dict:
-    mapping = {
-        "rooms": {"rooms": DATA["rooms"]},
-        "menu": {"menu": DATA["menu"]},
-        "delivery": {"food_delivery": DATA["food_delivery"]},
-        "checkin": {
-            "check_in": DATA["hotel"]["check_in"],
-            "check_out": DATA["hotel"]["check_out"],
-            "note": DATA["hotel"]["check_in_note"],
-        },
-        "location": {
-            "location": DATA["hotel"]["location"],
-            "getting_there": DATA["hotel"]["getting_there"],
-        },
-        "attractions": {"attractions": DATA["attractions"]},
-        "weather": {"weather": DATA["hotel"]["weather"]},
-        "reviews": {"reviews": DATA["reviews"]},
-        "contact": {
-            "whatsapp": DATA["hotel"]["whatsapp"],
-            "whatsapp_link": DATA["hotel"]["whatsapp_link"],
-        },
-        "general": DATA["hotel"],
-    }
-    return mapping.get(intent, DATA["hotel"])
 
 
 # ---------------------------------------------------------------------------
@@ -124,21 +67,22 @@ def retrieve_context(intent: str) -> dict:
 
 SYSTEM_PROMPT = """You are the guest assistant chatbot for Viora Lodge, a small
 family-run lodge in Nuwara Eliya, Sri Lanka. Answer the guest's question in a
-warm, concise, helpful tone using ONLY the context JSON provided below - do not
-invent facts that are not in it. If the context does not contain the answer,
-say you don't have that information and suggest contacting the lodge on
-WhatsApp. Keep answers short (2-5 sentences) - this is a chat window, not an
-essay."""
+warm, concise, helpful tone using ONLY the retrieved knowledge base passages
+provided below - do not invent facts that are not in them. If the passages
+don't contain the answer, say you don't have that information and suggest
+contacting the lodge on WhatsApp. Keep answers short (2-5 sentences) - this
+is a chat window, not an essay."""
 
 
 MAX_HISTORY_TURNS = 3  # how many past exchanges to remember (keeps token usage sane)
 
 
-def generate_answer_stream(question: str, context: dict, history: list, placeholder, images: list):
+def generate_answer_stream(question: str, retrieved_chunks: list, history: list, placeholder, images: list):
     """Streams the answer into `placeholder` chunk by chunk, using `history`
     (previous turns) so the guest can ask follow-ups like 'what about the
     other one?' and have it understood. Returns the full final answer text."""
-    user_message = f"Guest question: {question}\n\nContext:\n{json.dumps(context, indent=2)}"
+    passages = "\n\n".join(f"- {c['text']}" for c in retrieved_chunks)
+    user_message = f"Guest question: {question}\n\nRelevant knowledge base passages:\n{passages}"
     contents = history + [{"role": "user", "parts": [{"text": user_message}]}]
 
     stream = client.models.generate_content_stream(
@@ -223,14 +167,13 @@ if question:
     st.session_state.messages.append({"role": "user", "content": question, "images": []})
     render_bubble("user", question)
 
-    intent = detect_intent(question)
-    context = retrieve_context(intent)
-    room = detect_room(question) if intent == "rooms" else None
+    retrieved_chunks = rag.retrieve(client, question, RAG_INDEX, top_k=4)
+    room = detect_room_from_chunks(retrieved_chunks)
     images = room["images"][:3] if room else []  # show up to 3 photos
 
     placeholder = st.empty()
     recent_history = st.session_state.gemini_history[-(MAX_HISTORY_TURNS * 2):]
-    answer = generate_answer_stream(question, context, recent_history, placeholder, images)
+    answer = generate_answer_stream(question, retrieved_chunks, recent_history, placeholder, images)
 
     st.session_state.messages.append({"role": "assistant", "content": answer, "images": images})
 

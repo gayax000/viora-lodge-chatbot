@@ -6,37 +6,41 @@ breakfast/dinner offering, check-in/check-out times, directions, and nearby
 attractions - all through a simple chat interface.
 
 Built as a learning project to practice retrieval-grounded chatbot design
-(hybrid RAG) using a real small business as the case study.
+(true embedding-based RAG) using a real small business as the case study.
 
 ## How it works
 
-1. **Intent detection** - keyword matching classifies the guest's question
-   (rooms / menu / check-in / location / attractions / weather / reviews /
-   contact / general).
-2. **Structured retrieval** - based on the intent, the exact relevant slice
-   of `data/hotel_data.json` is pulled - not the whole knowledge base. This
-   avoids the "confidently wrong price" problem that pure embedding search
-   can have with precise facts.
-3. **Generation** - the retrieved context + the guest's question is sent to
-   Gemini (Google's LLM) with an instruction to answer *only* from that
-   context, keeping answers grounded instead of hallucinated.
-4. **Images** - if a guest asks about a specific room, its real photos (from
-   the lodge's own website) are shown alongside the text answer.
+1. **Chunking + embedding** (`rag.py`) - the knowledge base
+   (`data/hotel_data.json`) is split into short, self-contained text passages
+   (one per room, one per attraction, one for the menu, etc.), and each is
+   embedded into a vector using Gemini's embedding model
+   (`gemini-embedding-001`). Embeddings are computed once per app run and
+   cached, since the knowledge base doesn't change between questions.
+2. **Retrieval** - the guest's question is embedded the same way, and the
+   top-k most semantically similar passages are retrieved by cosine
+   similarity. This works even when the guest's wording doesn't share exact
+   keywords with the knowledge base - e.g. "where can I grab food nearby"
+   still finds the menu/delivery passages without ever matching the word
+   "menu."
+3. **Generation** - the retrieved passages + the guest's question are sent
+   to Gemini with an instruction to answer *only* from that context,
+   keeping answers grounded instead of hallucinated.
+4. **Images** - if one of the top retrieved passages describes a specific
+   room, that room's real photos (from the lodge's own website) are shown
+   alongside the text answer.
+5. **Memory** - the last few exchanges are kept and sent with each new
+   question, so guests can ask natural follow-ups ("what about the other
+   one?") and have them understood.
+6. **Streaming** - answers are streamed into the chat bubble as they
+   generate, instead of appearing all at once.
 
-This is a **hybrid RAG** approach: rule-based retrieval instead of embedding
-similarity search, since the knowledge base is small and mostly exact facts
-(check-in times, menu items) rather than long free-form documents.
+### Earlier version (v1)
 
-### Possible v2 (embedding-based RAG)
-
-To extend this into a "true" RAG system:
-- Chunk `hotel_data.json` into text passages
-- Embed each passage (e.g. `sentence-transformers` or an embeddings API)
-- Store embeddings in a local vector DB (e.g. ChromaDB)
-- Embed the guest's question and retrieve the top-k most similar chunks by
-  cosine similarity, instead of keyword-based intent detection
-
-Worth mentioning as future work in a report or interview.
+The first version used keyword matching to classify intent (rooms / menu /
+check-in / etc.) and pulled a matching slice of the JSON as context - a
+"hybrid RAG" approach. It worked, but was brittle to guest phrasing that
+didn't share exact keywords with the knowledge base. This version replaces
+that with real vector search.
 
 ## Setup
 
@@ -79,7 +83,8 @@ gathered from Viora Lodge's own public website. Data lives in
 
 ```
 viora-lodge-chatbot/
-├── app.py                 # Streamlit app: intent detection, retrieval, chat UI
+├── app.py                 # Streamlit app: chat UI, streaming, memory
+├── rag.py                 # Chunking, embedding, and cosine-similarity retrieval
 ├── data/
 │   └── hotel_data.json    # Knowledge base: rooms, menu, attractions, etc.
 ├── requirements.txt
