@@ -26,6 +26,9 @@ How it works (this is the part worth explaining in interviews/reports):
    details, then generates a pre-filled WhatsApp link so they can send the
    request straight to the lodge - matching how Viora Lodge already takes
    bookings today, without needing a separate database or backend.
+8. MULTI-LANGUAGE - a sidebar toggle lets guests pick English, Sinhala, or
+   Tamil. The knowledge base stays in English (easier to maintain), and the
+   model is instructed to respond in whichever language is selected.
 """
 
 import json
@@ -50,6 +53,26 @@ with open("data/hotel_data.json", "r", encoding="utf-8") as f:
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 MODEL = "gemini-flash-lite-latest"  # more generous free-tier daily quota than gemini-flash-latest
+
+LANGUAGES = {
+    "English": {
+        "greeting": "Ayubowan! I'm the Viora Lodge guest assistant. Ask me anything about your stay.",
+        "caption": "Ask me about rooms, food, check-in times, or things to do nearby.",
+        "placeholder": "Ask about rooms, food, check-in, nearby places...",
+    },
+    "Sinhala (සිංහල)": {
+        "greeting": "ආයුබෝවන්! මම Viora Lodge ආගන්තුක සහායකයා. ඔබේ නවාතැන් ගැන ඕනෑම දෙයක් අසන්න.",
+        "caption": "කාමර, ආහාර, පැමිණීමේ වේලාවන් හෝ ආසන්න ස්ථාන ගැන අසන්න.",
+        "placeholder": "කාමර, ආහාර, පැමිණීම, ආසන්න ස්ථාන ගැන අසන්න...",
+    },
+    "Tamil (தமிழ்)": {
+        "greeting": "வணக்கம்! நான் Viora Lodge விருந்தினர் உதவியாளர். உங்கள் தங்குமிடம் பற்றி எதையும் கேளுங்கள்.",
+        "caption": "அறைகள், உணவு, செக்-இன் நேரங்கள் அல்லது அருகிலுள்ள இடங்களைப் பற்றி கேளுங்கள்.",
+        "placeholder": "அறைகள், உணவு, செக்-இன் பற்றி கேளுங்கள்...",
+    },
+}
+# NOTE: Sinhala/Tamil strings above are machine-translated for this demo. A
+# native speaker should review them before any real guest-facing use.
 
 # Build (or load from cache) the embedding index once per app run.
 with open("data/hotel_data.json", "r", encoding="utf-8") as f:
@@ -124,7 +147,7 @@ is a chat window, not an essay."""
 MAX_HISTORY_TURNS = 3  # how many past exchanges to remember (keeps token usage sane)
 
 
-def generate_answer_stream(question: str, retrieved_chunks: list, history: list, placeholder, images: list):
+def generate_answer_stream(question: str, retrieved_chunks: list, history: list, placeholder, images: list, language: str):
     """Streams the answer into `placeholder` chunk by chunk, using `history`
     (previous turns) so the guest can ask follow-ups like 'what about the
     other one?' and have it understood. Returns the full final answer text."""
@@ -132,11 +155,13 @@ def generate_answer_stream(question: str, retrieved_chunks: list, history: list,
     user_message = f"Guest question: {question}\n\nRelevant knowledge base passages:\n{passages}"
     contents = history + [{"role": "user", "parts": [{"text": user_message}]}]
 
+    language_note = "" if language == "English" else f"\n\nRespond in {language.split(' (')[0]}, regardless of what language the knowledge base passages are written in."
+
     stream = client.models.generate_content_stream(
         model=MODEL,
         contents=contents,
         config={
-            "system_instruction": SYSTEM_PROMPT,
+            "system_instruction": SYSTEM_PROMPT + language_note,
             "max_output_tokens": 800,
         },
     )
@@ -155,7 +180,15 @@ def generate_answer_stream(question: str, retrieved_chunks: list, history: list,
 # ---------------------------------------------------------------------------
 
 st.title("🏔️ Viora Lodge Assistant")
-st.caption("Ask me about rooms, food, check-in times, or things to do nearby.")
+
+if "language" not in st.session_state:
+    st.session_state.language = "English"
+st.session_state.language = st.sidebar.selectbox(
+    "🌐 Language", list(LANGUAGES.keys()), index=list(LANGUAGES.keys()).index(st.session_state.language)
+)
+strings = LANGUAGES[st.session_state.language]
+
+st.caption(strings["caption"])
 
 render_booking_form()
 
@@ -202,7 +235,7 @@ def render_bubble_into(placeholder, role: str, text: str, images=None):
 
 if "messages" not in st.session_state:
     st.session_state.messages = [
-        {"role": "assistant", "content": "Ayubowan! I'm the Viora Lodge guest assistant. Ask me anything about your stay.", "images": []}
+        {"role": "assistant", "content": strings["greeting"], "images": []}
     ]
 if "gemini_history" not in st.session_state:
     st.session_state.gemini_history = []  # Gemini-format turns, used for memory of past exchanges
@@ -210,7 +243,7 @@ if "gemini_history" not in st.session_state:
 for msg in st.session_state.messages:
     render_bubble(msg["role"], msg["content"], msg.get("images", []))
 
-question = st.chat_input("Ask about rooms, food, check-in, nearby places...")
+question = st.chat_input(strings["placeholder"])
 
 if question:
     st.session_state.messages.append({"role": "user", "content": question, "images": []})
@@ -222,7 +255,9 @@ if question:
 
     placeholder = st.empty()
     recent_history = st.session_state.gemini_history[-(MAX_HISTORY_TURNS * 2):]
-    answer = generate_answer_stream(question, retrieved_chunks, recent_history, placeholder, images)
+    answer = generate_answer_stream(
+        question, retrieved_chunks, recent_history, placeholder, images, st.session_state.language
+    )
 
     st.session_state.messages.append({"role": "assistant", "content": answer, "images": images})
 

@@ -70,6 +70,18 @@ Hotel information (rooms, menu, attractions, reviews, check-in times) was
 gathered from Viora Lodge's own public website. Data lives in
 `data/hotel_data.json` - update it directly if details change.
 
+## Multi-language support
+
+A sidebar toggle lets guests pick **English, Sinhala, or Tamil**. The
+knowledge base itself stays in English (much easier to maintain as one
+source of truth), and the model is instructed to respond in whichever
+language is selected - it translates on the fly rather than needing a
+separate knowledge base per language.
+
+> **Note:** the Sinhala/Tamil interface strings (greeting, captions) were
+> machine-translated for this demo. Before any real guest-facing use, have
+> a native speaker review them for accuracy and tone.
+
 ## Booking capture
 
 A sidebar form ("📅 Request a Booking") lets guests enter their name, room
