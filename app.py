@@ -22,10 +22,15 @@ How it works (this is the part worth explaining in interviews/reports):
    other one?" and have the bot understand what "the other one" refers to.
 6. STREAMING - the answer is streamed into the chat bubble chunk by chunk
    as it's generated, instead of waiting for the full response.
+7. BOOKING CAPTURE - a sidebar form lets guests fill in their booking
+   details, then generates a pre-filled WhatsApp link so they can send the
+   request straight to the lodge - matching how Viora Lodge already takes
+   bookings today, without needing a separate database or backend.
 """
 
 import json
 import os
+import urllib.parse
 import streamlit as st
 from google import genai
 
@@ -59,6 +64,48 @@ def detect_room_from_chunks(chunks: list):
         if chunk["room_id"]:
             return next((r for r in DATA["rooms"] if r["id"] == chunk["room_id"]), None)
     return None
+
+
+def render_booking_form():
+    """Sidebar form: guest fills in booking details, then gets a pre-filled
+    WhatsApp link to send straight to the lodge - matching how Viora Lodge
+    actually takes bookings today, with no extra backend/database needed."""
+    st.sidebar.header("📅 Request a Booking")
+    with st.sidebar.form("booking_form"):
+        name = st.text_input("Full name")
+        room_names = [r["name"] for r in DATA["rooms"]]
+        room_choice = st.selectbox("Preferred room", ["No preference"] + room_names)
+        col1, col2 = st.columns(2)
+        with col1:
+            check_in = st.date_input("Check-in date")
+        with col2:
+            check_out = st.date_input("Check-out date")
+        adults = st.number_input("Adults", min_value=1, max_value=8, value=2)
+        children = st.number_input("Children", min_value=0, max_value=6, value=0)
+        notes = st.text_area("Notes (optional)", placeholder="Dietary needs, arrival time, etc.")
+        submitted = st.form_submit_button("Prepare WhatsApp message")
+
+    if submitted:
+        if not name.strip():
+            st.sidebar.error("Please enter your name.")
+            return
+
+        message_lines = [
+            "Hi Viora Lodge! I'd like to request a booking.",
+            f"Name: {name}",
+            f"Room: {room_choice}",
+            f"Check-in: {check_in}",
+            f"Check-out: {check_out}",
+            f"Adults: {int(adults)}, Children: {int(children)}",
+        ]
+        if notes.strip():
+            message_lines.append(f"Notes: {notes.strip()}")
+        message = "\n".join(message_lines)
+
+        whatsapp_url = "https://wa.me/" + DATA["hotel"]["whatsapp"].lstrip("+") + "?text=" + urllib.parse.quote(message)
+        st.sidebar.success("Ready! Tap below to send this to Viora Lodge on WhatsApp.")
+        st.sidebar.link_button("📱 Send booking request via WhatsApp", whatsapp_url)
+        st.sidebar.caption("This opens WhatsApp with your details pre-filled - just hit send.")
 
 
 # ---------------------------------------------------------------------------
@@ -109,6 +156,8 @@ def generate_answer_stream(question: str, retrieved_chunks: list, history: list,
 
 st.title("🏔️ Viora Lodge Assistant")
 st.caption("Ask me about rooms, food, check-in times, or things to do nearby.")
+
+render_booking_form()
 
 st.markdown("""
 <style>

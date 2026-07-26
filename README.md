@@ -70,14 +70,22 @@ Hotel information (rooms, menu, attractions, reviews, check-in times) was
 gathered from Viora Lodge's own public website. Data lives in
 `data/hotel_data.json` - update it directly if details change.
 
+## Booking capture
+
+A sidebar form ("📅 Request a Booking") lets guests enter their name, room
+preference, dates, and party size. Submitting generates a pre-filled
+WhatsApp link - tapping it opens WhatsApp with the full request ready to
+send straight to the lodge's real number. This matches how Viora Lodge
+already takes bookings today, so no separate database or backend is needed.
+
 ## Guest access ideas (for the "real world" pitch)
 
 - **QR code** printed at reception / in rooms, linking to the hosted chatbot
   (simplest, no app needed for guests)
 - **Website chat widget** embedded on the lodge's existing site
-- **WhatsApp integration** (stretch goal) - since the lodge already takes
-  bookings over WhatsApp, this would be a natural extension using the
-  WhatsApp Business API
+- **Full WhatsApp Business API integration** (stretch goal) - the current
+  booking form hands off to WhatsApp via a simple link; a fuller integration
+  would let guests chat with the bot directly inside WhatsApp itself
 
 ## Project structure
 
