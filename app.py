@@ -49,7 +49,7 @@ with open("data/hotel_data.json", "r", encoding="utf-8") as f:
 # source file. Set it before running: export GEMINI_API_KEY="your-key-here"
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
-MODEL = "gemini-flash-latest"  # alias for Google's current free-tier Flash model
+MODEL = "gemini-flash-lite-latest"  # more generous free-tier daily quota than gemini-flash-latest
 
 # ---------------------------------------------------------------------------
 # Step 1: Intent detection (keyword-based)
