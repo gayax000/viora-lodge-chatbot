@@ -1,0 +1,102 @@
+{
+  "hotel": {
+    "name": "Viora Lodge",
+    "tagline": "Your peaceful escape in the hills",
+    "location": "No. 24/2, Wajirapura, Nuwara Eliya 22200, Sri Lanka",
+    "elevation": "1,868m above sea level",
+    "whatsapp": "+94711500728",
+    "whatsapp_link": "https://wa.me/94711500728",
+    "facebook": "https://www.facebook.com/share/1La3D9UvA4/",
+    "instagram": "https://www.instagram.com/viora.lodge",
+    "at_a_glance": "2 rooms, breakfast & dinner on request, WhatsApp booking only, cool evenings due to elevation",
+    "weather": "Cool year-round, around 10-20°C, with frequent rain and misty mornings. Guests should bring a warm layer even in the dry season.",
+    "check_in": "1:00 PM - 10:00 PM",
+    "check_out": "6:00 AM - 11:00 AM",
+    "check_in_note": "Guests are asked to share their arrival time in advance so the lodge can be ready for them.",
+    "getting_there": {
+      "by_train": "Nearest station is Nanu Oya (~8km away) - take a taxi or tuk-tuk from there.",
+      "by_road": "About 5-6 hours from Colombo, or 2-3 hours from Kandy, by car or bus."
+    }
+  },
+  "rooms": [
+    {
+      "id": "triple",
+      "name": "Triple Room with Balcony",
+      "description": "A spacious room with three beds and a private balcony looking out over the garden and hills - well suited to families or small groups travelling together.",
+      "features": ["Sleeps 3", "Private balcony", "Hill views", "Attached bathroom", "Hot water"],
+      "sleeps": 3,
+      "images": [
+        "https://vioralodge.netlify.app/images/triple-balcony-view.jpeg",
+        "https://vioralodge.netlify.app/images/triple-bed.jpeg",
+        "https://vioralodge.netlify.app/images/triple-nook.jpeg",
+        "https://vioralodge.netlify.app/images/triple-bathroom.jpeg",
+        "https://vioralodge.netlify.app/images/triple-bed-closeup.jpeg",
+        "https://vioralodge.netlify.app/images/triple-balcony-door.jpeg",
+        "https://vioralodge.netlify.app/images/triple-dining-table.jpeg"
+      ],
+      "ask_link": "https://wa.me/94711500728?text=Hi%2C%20I%27d%20like%20to%20ask%20about%20the%20Triple%20Room%20with%20Balcony%20at%20Viora%20Lodge."
+    },
+    {
+      "id": "deluxe",
+      "name": "Deluxe Queen Room - Two Queen Beds",
+      "description": "A larger, more private room with two queen beds - a comfortable choice for two couples or a family wanting extra space.",
+      "features": ["Two queen beds", "Sleeps up to 4", "Attached bathroom", "Hot water", "Extra storage"],
+      "sleeps": 4,
+      "images": [
+        "https://vioralodge.netlify.app/images/deluxe-bed-stonewall.jpeg",
+        "https://vioralodge.netlify.app/images/deluxe-window-view.jpeg",
+        "https://vioralodge.netlify.app/images/deluxe-desk.jpeg",
+        "https://vioralodge.netlify.app/images/deluxe-bathroom.jpeg",
+        "https://vioralodge.netlify.app/images/deluxe-bedroom-alt.jpeg",
+        "https://vioralodge.netlify.app/images/deluxe-bathroom-sink.jpeg"
+      ],
+      "ask_link": "https://wa.me/94711500728?text=Hi%2C%20I%27d%20like%20to%20ask%20about%20the%20Deluxe%20Queen%20Room%20at%20Viora%20Lodge."
+    }
+  ],
+  "menu": {
+    "note": "Meals are cooked fresh in the lodge's own kitchen using local ingredients - home-style Sri Lankan hill-country cooking, not a restaurant menu, so it can flex around allergies, spice level, or vegetarian requests. Guests are asked to request dinner the night before, and to let the lodge know roughly what time they'd like breakfast.",
+    "breakfast": [
+      {"item": "String Hoppers", "served_with": "Potato curry & pol sambol"},
+      {"item": "Roti", "served_with": "Lunu miris & dhal curry"},
+      {"item": "Milk Rice", "served_with": "Lunu miris & dhal curry"},
+      {"item": "Pittu", "served_with": "Kiri hodi & lunu miris"},
+      {"item": "Kakulu Rice", "served_with": "Dhal curry, pol sambol & dried fish"}
+    ],
+    "dinner": [
+      {"item": "Vegetable Noodles", "served_with": "Dhal curry & egg curry"},
+      {"item": "Chicken Fried Rice", "served_with": null},
+      {"item": "String Hoppers", "served_with": "Egg curry & pol sambol"}
+    ],
+    "beverages": ["Tea", "Coffee", "Black Tea (Plain)"],
+    "extras": "Additional chicken curry available on request, at extra cost."
+  },
+  "food_delivery": {
+    "apps": [
+      {"name": "PickMe Food", "note": "Sri Lanka's largest food delivery platform, available on iOS and Android, covers hill country towns."},
+      {"name": "Uber Eats", "note": "Also operates in Nuwara Eliya with local restaurants listed."}
+    ],
+    "nearby_restaurants": [
+      {"name": "Cafe Noshers", "note": "A relaxed local cafe, handy for casual meals, snacks, and hot drinks."},
+      {"name": "Themparadu", "note": "A nearby local eatery serving home-style Sri Lankan dishes."},
+      {"name": "Sambole Restaurant", "note": "A local favourite for rice and curry and other Sri Lankan classics."},
+      {"name": "Royal Wok Restaurant", "note": "Serves Chinese and Asian-style dishes in Nuwara Eliya town."},
+      {"name": "Gami Gedara Restaurant", "note": "A local spot known for traditional, home-style Sri Lankan cooking."}
+    ]
+  },
+  "attractions": [
+    {"name": "Gregory Lake", "type": "Lake", "description": "The town's centrepiece - walk the lakeside path, or hire a boat or swan pedalo for a half hour on the water."},
+    {"name": "Victoria Park", "type": "Park", "description": "A 27-acre park in the centre of town, good for a quiet morning walk among flowering trees and manicured lawns."},
+    {"name": "Pedro & Labookellie Tea Estates", "type": "Tea Estate", "description": "Free factory tours and tea tastings - a good introduction to how Ceylon tea, grown right around the lodge, is made."},
+    {"name": "Hakgala Botanical Gardens", "type": "Garden", "description": "One of Sri Lanka's oldest botanical gardens, about 10km away, known for its roses and cool-climate plants."},
+    {"name": "Moon Plains", "type": "Viewpoint", "description": "Wide panoramic views over the hills, a smaller and quieter version of World's End - best visited early, before the mist rolls in."},
+    {"name": "Horton Plains & World's End", "type": "National Park", "description": "About an hour's drive away - a highland hike through forest and grassland to a dramatic cliff-edge view. Best started early morning."}
+  ],
+  "reviews": [
+    {"text": "Clean, comfortable rooms in a quiet, family-friendly setting. The caretaker and owner were incredibly welcoming and always ready to help.", "context": "Family stay"},
+    {"text": "A peaceful getaway away from the busy town, with the real Nuwara Eliya weather and atmosphere. Felt just like home, with no unnecessary restrictions.", "context": "Holiday, family"},
+    {"text": "Peaceful stay with excellent hospitality. The staff were supportive and friendly, and breakfast was fresh and tasty. Would happily stay again.", "context": "Triple Room"},
+    {"text": "Well maintained, with a beautiful surrounding. The hosts were helpful and understanding - a peaceful getaway in the misty hills of Nuwara Eliya.", "context": "Family stay"},
+    {"text": "Incredibly quiet and peaceful, the perfect spot to relax. Rooms were super comfortable and exceptionally clean, with a beautiful view.", "context": "Holiday, friends"},
+    {"text": "Clean and comfortable room, with friendly, helpful staff throughout the stay. A good place for a short stay at a reasonable price.", "context": "Deluxe Queen Room"}
+  ]
+}
