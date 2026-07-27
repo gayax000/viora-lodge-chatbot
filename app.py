@@ -179,7 +179,7 @@ def generate_answer_stream(question: str, retrieved_chunks: list, history: list,
 # Streamlit chat UI - custom two-sided bubbles (guest right, assistant left)
 # ---------------------------------------------------------------------------
 
-st.title("Viora Lodge Assistant")
+st.markdown("### Viora Lodge Assistant")
 
 if "language" not in st.session_state:
     st.session_state.language = "English"
@@ -187,8 +187,6 @@ st.session_state.language = st.sidebar.selectbox(
     "🌐 Language", list(LANGUAGES.keys()), index=list(LANGUAGES.keys()).index(st.session_state.language)
 )
 strings = LANGUAGES[st.session_state.language]
-
-st.caption(strings["caption"])
 
 render_booking_form()
 
