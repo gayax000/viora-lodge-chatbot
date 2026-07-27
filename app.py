@@ -43,7 +43,7 @@ import rag
 # Setup
 # ---------------------------------------------------------------------------
 
-st.set_page_config(page_title="Viora Lodge Assistant", page_icon="🏔️")
+st.set_page_config(page_title="Viora Lodge Assistant", page_icon="💬")
 
 with open("data/hotel_data.json", "r", encoding="utf-8") as f:
     DATA = json.load(f)
@@ -56,7 +56,7 @@ MODEL = "gemini-flash-lite-latest"  # more generous free-tier daily quota than g
 
 LANGUAGES = {
     "English": {
-        "greeting": "Ayubowan! I'm the Viora Lodge guest assistant. Ask me anything about your stay.",
+        "greeting": "Welcome to Viora Lodge! I'm your guest assistant — ask me anything about your stay.",
         "caption": "Ask me about rooms, food, check-in times, or things to do nearby.",
         "placeholder": "Ask about rooms, food, check-in, nearby places...",
     },
@@ -179,7 +179,7 @@ def generate_answer_stream(question: str, retrieved_chunks: list, history: list,
 # Streamlit chat UI - custom two-sided bubbles (guest right, assistant left)
 # ---------------------------------------------------------------------------
 
-st.title("🏔️ Viora Lodge Assistant")
+st.title("Viora Lodge Assistant")
 
 if "language" not in st.session_state:
     st.session_state.language = "English"
@@ -194,27 +194,30 @@ render_booking_form()
 
 st.markdown("""
 <style>
-.chat-row { display: flex; margin: 10px 0; }
+.chat-row { display: flex; margin: 12px 0; }
 .chat-row.user { justify-content: flex-end; }
 .chat-row.assistant { justify-content: flex-start; }
 .bubble {
-    max-width: 70%;
-    padding: 10px 16px;
-    border-radius: 18px;
-    line-height: 1.4;
+    max-width: 72%;
+    padding: 12px 18px;
+    border-radius: 16px;
+    line-height: 1.5;
     font-size: 15px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
 }
 .bubble.user {
-    background-color: #2E7D5B;
+    background-color: #3A7D5C;
     color: white;
     border-bottom-right-radius: 4px;
 }
 .bubble.assistant {
-    background-color: #2B2F36;
-    color: #E8E8E8;
+    background-color: #F4F3EF;
+    color: #2B2B28;
+    border: 1px solid #E4E2DB;
     border-bottom-left-radius: 4px;
 }
-.bubble img { border-radius: 10px; margin-top: 8px; max-width: 100%; }
+.bubble img { border-radius: 10px; margin-top: 10px; max-width: 100%; display: block; }
 </style>
 """, unsafe_allow_html=True)
 
