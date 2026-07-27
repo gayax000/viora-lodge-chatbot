@@ -1,12 +1,12 @@
 # Viora Lodge Guest Assistant
 
-A guest-facing chatbot for **Viora Lodge**, a small family-run lodge in Nuwara
-Eliya, Sri Lanka. Guests can ask about rooms (with photos), the daily
-breakfast/dinner offering, check-in/check-out times, directions, and nearby
-attractions - all through a simple chat interface.
+A guest-facing chatbot for **Viora Lodge**, a lodge in Nuwara Eliya, Sri
+Lanka. Guests can ask about rooms (with photos), the daily breakfast/dinner
+offering, check-in/check-out times, directions, and nearby attractions - all
+through a simple chat interface.
 
 Built as a learning project to practice retrieval-grounded chatbot design
-(true embedding-based RAG) using a real small business as the case study.
+(true embedding-based RAG) on a real, working case study.
 
 ## How it works
 
@@ -66,9 +66,9 @@ streamlit run app.py
 
 ## Data source
 
-Hotel information (rooms, menu, attractions, reviews, check-in times) was
-gathered from Viora Lodge's own public website. Data lives in
-`data/hotel_data.json` - update it directly if details change.
+Hotel information (rooms, menu, attractions, reviews, check-in times) is
+sourced directly from Viora Lodge. Data lives in `data/hotel_data.json` -
+update it directly if details change.
 
 ## Multi-language support
 
@@ -90,14 +90,16 @@ WhatsApp link - tapping it opens WhatsApp with the full request ready to
 send straight to the lodge's real number. This matches how Viora Lodge
 already takes bookings today, so no separate database or backend is needed.
 
-## Guest access ideas (for the "real world" pitch)
+## Guest access
 
-- **QR code** printed at reception / in rooms, linking to the hosted chatbot
-  (simplest, no app needed for guests)
-- **Website chat widget** embedded on the lodge's existing site
-- **Full WhatsApp Business API integration** (stretch goal) - the current
-  booking form hands off to WhatsApp via a simple link; a fuller integration
-  would let guests chat with the bot directly inside WhatsApp itself
+- ✅ **Website chat widget** - embedded directly on Viora Lodge's guest
+  information website
+- ✅ **Booking handoff via WhatsApp** - see above
+- 💡 **QR code** (idea) - printed at reception / in rooms, linking straight
+  to the chatbot, no app needed for guests
+- 💡 **Full WhatsApp Business API integration** (idea) - the current booking
+  form hands off to WhatsApp via a simple link; a fuller integration would
+  let guests chat with the bot directly inside WhatsApp itself
 
 ## Project structure
 
